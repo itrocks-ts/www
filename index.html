@@ -53,16 +53,29 @@
 		}
 
 		.links {
-			display: flex;
+			display: grid;
 			justify-content: center;
 			gap: 40px;
 			margin-bottom: 40px;
 		}
 
-		a {
-			align-items: center;
-			color: #333;
+		.links > div {
+			display: contents;
+		}
+
+		.links > div > a {
 			display: inline-flex;
+			align-items: center;
+		}
+
+		@media(min-width: 700px) {
+			.links {
+				grid-template-columns: max-content max-content;
+			}
+		}
+
+		a {
+			color: #333;
 			font-weight: bold;
 			text-decoration: none;
 		}
@@ -172,30 +185,36 @@
 			</p>
 		</div>
 		<div class="links">
-			<a href="https://sandbox.crafter.fr">
-				<img src="sandbox.svg" alt="sandbox logo">
-				Play with the sandbox app
-			</a>
-		</div>
-		<div class="links">
-			<a href="https://www.npmjs.com/search?q=it.rocks">
-				<img src="npm.svg" alt="npmjs logo">
-				Browse packages on npm
-			</a>
-			<a href="https://github.com/itrocks-ts">
-				<img src="github.svg" alt="GitHub logo">
-				Browse source on GitHub
-			</a>
-		</div>
-		<div class="links">
-			<a href="https://25.re/ditr">
-				<img src="discord.svg" alt="Discord logo" style="height:20px;">
-				Join me and the community on Discord
-			</a>
-			<a href="https://x.com/ITRocksTS">
-				<img src="x.svg" alt="X logo" style="height:20px;">
-				Find the latest news on X.com
-			</a>
+			<div class="code">
+				<a href="https://github.com/itrocks-ts/hello-world">
+					<img src="hello-world.svg" alt="GitHub logo">
+					Code with the hello-world app
+				</a>
+				<a href="https://sandbox.crafter.fr">
+					<img src="sandbox.svg" alt="sandbox logo">
+					Play with the sandbox app
+				</a>
+			</div>
+			<div class="browse">
+				<a href="https://www.npmjs.com/search?q=it.rocks">
+					<img src="npm.svg" alt="npmjs logo">
+					Browse packages on npm
+				</a>
+				<a href="https://github.com/itrocks-ts">
+					<img src="github.svg" alt="GitHub logo">
+					Browse source on GitHub
+				</a>
+			</div>
+			<div class="community">
+				<a href="https://25.re/ditr">
+					<img src="discord.svg" alt="Discord logo" style="height:20px;">
+					Join me and the community on Discord
+				</a>
+				<a href="https://x.com/ITRocksTS">
+					<img src="x.svg" alt="X logo" style="height:20px;">
+					Find the latest news on X.com
+				</a>
+			</div>
 		</div>
 
 		<div class="more-bricks">
