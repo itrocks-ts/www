@@ -124,6 +124,7 @@
 			--css-icon: none;
 			--front-icon: none;
 			--html-icon: none;
+			--pack-icon: none;
 			align-items: start;
 			border-radius: 6px;
 			display: grid;
@@ -136,8 +137,8 @@
 		}
 
 		.bricks > li::before {
-			background-image: var(--css-icon), var(--html-icon), var(--front-icon), var(--back-icon);
-			background-position: 0 center, 26px center, 52px center, 78px center;
+			background-image: var(--css-icon), var(--html-icon), var(--pack-icon), var(--front-icon), var(--back-icon);
+			background-position: 0 center, 26px center, 26px center, 52px center, 78px center;
 			background-repeat: no-repeat;
 			background-size: 20px 20px;
 			content: "";
@@ -153,6 +154,7 @@
 		.bricks > li.back  { --back-icon:  url("brick-back.svg"); }
 		.bricks > li.css   { --css-icon:   url("brick-css.svg"); }
 		.bricks > li.html  { --html-icon:  url("brick-html.svg"); }
+		.bricks > li.pack  { --pack-icon:  url("brick-pack.svg"); }
 
 		@media(max-width: 540px) {
 			.bricks > li {
@@ -315,7 +317,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/action-bar">action-bar</a></span>
 					<span class="brick-desc">CSS for action button bars with flexible layout and basic styling</span>
 				</li>
-				<li>
+				<li class="back front pack">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/action-pack">action-pack</a></span>
 					<span class="brick-desc">Bundle to define actions and render views for business objects</span>
 				</li>
@@ -331,7 +333,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/breadcrumb">breadcrumb</a></span>
 					<span class="brick-desc">Dynamically updates the breadcrumb based on containers with data-action 'list' or 'view'</span>
 				</li>
-				<li>
+				<li class="back pack">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/business-pack">business-pack</a></span>
 					<span class="brick-desc">Tools to structure business objects with storage, validation, and view decorators</span>
 				</li>
@@ -536,7 +538,7 @@
 				Implementations for CRUD controller and views.
 			</p>
 			<ul class="bricks">
-				<li>
+				<li class="back front pack">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/crud-pack">crud-pack</a></span>
 					<span class="brick-desc">The it.rocks default CRUD pack</span>
 				</li>
@@ -841,6 +843,9 @@
 
 				const iconsLeft = mobileMedia.matches ? (rect.right - 98) : (rect.left + 152);
 				const offset = clientX - iconsLeft;
+				if (brick.classList.contains("pack") && (offset >= 39) && (offset <= 59)) {
+					return {brick, left: iconsLeft + 49, top: rect.top, type: "pack"};
+				}
 				const index = Math.floor(offset / 26);
 				if ((index < 0) || (index >= iconTypes.length) || ((offset % 26) > 20)) return;
 
