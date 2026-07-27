@@ -193,6 +193,48 @@
 			padding: 0 10px 10px;
 		}
 
+		.brick-tooltip {
+			background: #303030;
+			border-radius: 4px;
+			box-shadow: 0 2px 6px #0003;
+			color: white;
+			font-size: 12px;
+			font-weight: 500;
+			left: 0;
+			line-height: 20px;
+			opacity: 0;
+			padding: 2px 8px;
+			pointer-events: none;
+			position: fixed;
+			text-transform: uppercase;
+			top: 0;
+			transform: translate(-50%, calc(-100% - 6px)) scale(.94);
+			transform-origin: bottom center;
+			transition: opacity 120ms ease, transform 120ms ease;
+			white-space: nowrap;
+			z-index: 1000;
+		}
+
+		.brick-tooltip::after {
+			border-left: 4px solid transparent;
+			border-right: 4px solid transparent;
+			border-top: 4px solid #303030;
+			content: "";
+			left: 50%;
+			position: absolute;
+			top: 100%;
+			transform: translateX(-50%);
+		}
+
+		.brick-tooltip.visible {
+			opacity: 1;
+			transform: translate(-50%, calc(-100% - 6px)) scale(1);
+		}
+
+		@media(prefers-reduced-motion: reduce) {
+			.brick-tooltip { transition: none; }
+		}
+
 		.info {
 			font-style: italic;
 			padding: 0 10px;
@@ -265,11 +307,11 @@
 				Here are foundational bricks that form the core of the framework:
 			</p>
 			<ul class="bricks">
-				<li class="back html">
+				<li class="back front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/action">action</a></span>
 					<span class="brick-desc">An abstract class for applying actions in your framework, with @Actions and @Need decorators for assignment</span>
 				</li>
-				<li class="css">
+				<li class="css front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/action-bar">action-bar</a></span>
 					<span class="brick-desc">CSS for action button bars with flexible layout and basic styling</span>
 				</li>
@@ -325,7 +367,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/config">config</a></span>
 					<span class="brick-desc">Loads and merges config.yaml files from all dependencies for unified, project-wide configuration</span>
 				</li>
-				<li class="back html">
+				<li class="back front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/confirm">confirm</a></span>
 					<span class="brick-desc">Seamlessly adds a user confirmation step before executing an action</span>
 				</li>
@@ -365,7 +407,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/file">file</a></span>
 					<span class="brick-desc">File object with it.rocks transformers for form and data handling</span>
 				</li>
-				<li class="front html">
+				<li class="front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/form-fetch">form-fetch</a></span>
 					<span class="brick-desc">AJAX fetch for HTML form submissions using form DOM data</span>
 				</li>
@@ -481,7 +523,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/uses">uses</a></span>
 					<span class="brick-desc">Apply reusable mixins to your classes effortlessly with the @Uses decorator</span>
 				</li>
-				<li class="css">
+				<li class="css front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/ux-core">ux-core</a></span>
 					<span class="brick-desc">UI component providing a basic it.rocks app container with navigation, title bar, and logout support</span>
 				</li>
@@ -498,15 +540,15 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/crud-pack">crud-pack</a></span>
 					<span class="brick-desc">The it.rocks default CRUD pack</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/delete">delete</a></span>
 					<span class="brick-desc">Deletion action handling the button, user confirmation, data source deletion, and visual feedback</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/edit">edit</a></span>
 					<span class="brick-desc">Generic action-based object edit form in HTML and JSON</span>
 				</li>
-				<li class="back html">
+				<li class="back front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/home">home</a></span>
 					<span class="brick-desc">Default responsive it.rocks app container with navigation, user session, breadcrumb and notifications</span>
 				</li>
@@ -514,23 +556,23 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/list">list</a></span>
 					<span class="brick-desc">Generic action-based object list navigation in HTML and JSON</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/menu">menu</a></span>
 					<span class="brick-desc">A flexible and accessible customizable main menu component with sidebar layout</span>
 				</li>
-				<li class="back css">
+				<li class="back css front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/new">new</a></span>
 					<span class="brick-desc">Generic action-based new object form in HTML and JSON</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/output">output</a></span>
 					<span class="brick-desc">Generic action-based object output in HTML and JSON</span>
 				</li>
-				<li class="back css">
+				<li class="back css front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/print">print</a></span>
 					<span class="brick-desc">Generic action-based PDF representation of object</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/save">save</a></span>
 					<span class="brick-desc">Persist object data, processing input from HTML or JSON sources</span>
 				</li>
@@ -551,15 +593,15 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/account">account</a></span>
 					<span class="brick-desc">Business entity representing a client or user account with login credentials</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/forgot-password">forgot-password</a></span>
 					<span class="brick-desc">Forgot password management for @itrocks/user, including form, token generation, email sending, and secure reset</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/signup">signup</a></span>
 					<span class="brick-desc">Handles user sign-up for @itrocks/user, with account creation and secure onboarding flow</span>
 				</li>
-				<li class="back css html">
+				<li class="back css front html">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/user">user</a></span>
 					<span class="brick-desc">Business entity representing a user with a login form, authentication, and logout actions</span>
 				</li>
@@ -596,7 +638,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/autocompleter">autocompleter</a></span>
 					<span class="brick-desc">Simplifies the integration of the <a href="https://www.npmjs.com/package/autocompleter">autocompleter</a> component into a web page</span>
 				</li>
-				<li class="front html">
+				<li class="front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/build">build</a></span>
 					<span class="brick-desc">Permanently apply javascript modifiers to your dynamic DOM</span>
 				</li>
@@ -604,7 +646,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/contained-auto-width">contained-auto-width</a></span>
 					<span class="brick-desc">Automatically adjusts the width of elements based on their text content within a list</span>
 				</li>
-				<li class="front html">
+				<li class="front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/contenteditable">contenteditable</a></span>
 					<span class="brick-desc">Respectful contenteditable: avoids &lt;div&gt;, respects white-space: pre* styles line breaks</span>
 				</li>
@@ -616,7 +658,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/notifications">notifications</a></span>
 					<span class="brick-desc">Visual management of a notification list: recent, hidden/visible, read/unread</span>
 				</li>
-				<li class="front html">
+				<li class="front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/plugin">plugin</a></span>
 					<span class="brick-desc">A structure that allows classes to be extended with new behaviors via plugin</span>
 				</li>
@@ -624,11 +666,11 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/real-viewport-height">real-viewport-height</a></span>
 					<span class="brick-desc">Maintains a CSS variable --real-vh with the actual visible viewport height</span>
 				</li>
-				<li class="css front html">
+				<li class="css front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/table">table</a></span>
 					<span class="brick-desc">A lightweight, modular HTML table offering near-spreadsheet features such as edit, freeze, lock, scroll, and more</span>
 				</li>
-				<li class="front html">
+				<li class="front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/xtarget">xtarget</a></span>
 					<span class="brick-desc">The simplest way to choose any element in your DOM as a target for your anchors and forms</span>
 				</li>
@@ -779,5 +821,86 @@
 		- Licensed under <a href="https://opensource.org/license/isc-license-txt">ISC</a>.
 		<i>Grab it, tweak it, ship it, or bin it.</i>
 	</footer>
+	<script>
+		(() => {
+			const iconTypes = ["css", "html", "front", "back"];
+			const mobileMedia = matchMedia("(max-width: 540px)");
+			const tooltip = document.createElement("div");
+			let activeBrick;
+			let hideTimer;
+			let suppressedClickUntil = 0;
+
+			tooltip.className = "brick-tooltip";
+			tooltip.id = "brick-tooltip";
+			tooltip.role = "tooltip";
+			tooltip.setAttribute("aria-live", "polite");
+			document.body.append(tooltip);
+
+			const iconAt = (clientX, clientY) => {
+				const brick = document.elementFromPoint(clientX, clientY)?.closest(".bricks > li");
+				if (!brick) return;
+
+				const rect = brick.getBoundingClientRect();
+				if ((clientY < rect.top) || (clientY > (rect.top + 24))) return;
+
+				const iconsLeft = mobileMedia.matches ? (rect.right - 98) : (rect.left + 152);
+				const offset = clientX - iconsLeft;
+				const index = Math.floor(offset / 26);
+				if ((index < 0) || (index >= iconTypes.length) || ((offset % 26) > 20)) return;
+
+				const type = iconTypes[index];
+				if (!brick.classList.contains(type)) return;
+
+				return {brick, left: iconsLeft + (index * 26) + 10, top: rect.top, type};
+			};
+
+			const hideTooltip = () => {
+				clearTimeout(hideTimer);
+				tooltip.classList.remove("visible");
+				activeBrick?.removeAttribute("aria-describedby");
+				activeBrick = undefined;
+			};
+
+			const showTooltip = (icon, duration) => {
+				clearTimeout(hideTimer);
+				if (activeBrick !== icon.brick) {
+					activeBrick?.removeAttribute("aria-describedby");
+					activeBrick = icon.brick;
+					activeBrick.setAttribute("aria-describedby", tooltip.id);
+				}
+				tooltip.textContent = icon.type;
+				tooltip.style.left = `${Math.max(32, Math.min(innerWidth - 32, icon.left))}px`;
+				tooltip.style.top = `${icon.top}px`;
+				tooltip.classList.add("visible");
+				if (duration) hideTimer = setTimeout(hideTooltip, duration);
+			};
+
+			document.addEventListener("pointermove", event => {
+				if (event.pointerType !== "mouse") return;
+				const icon = iconAt(event.clientX, event.clientY);
+				icon ? showTooltip(icon) : hideTooltip();
+			});
+
+			document.addEventListener("pointerup", event => {
+				if (event.pointerType === "mouse") return;
+				const icon = iconAt(event.clientX, event.clientY);
+				if (!icon) return;
+				event.preventDefault();
+				suppressedClickUntil = Date.now() + 500;
+				showTooltip(icon, 3000);
+			}, {capture: true});
+
+			document.addEventListener("click", event => {
+				if ((Date.now() < suppressedClickUntil) && iconAt(event.clientX, event.clientY)) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+			}, {capture: true});
+
+			addEventListener("blur", hideTooltip);
+			addEventListener("resize", hideTooltip);
+			addEventListener("scroll", hideTooltip, {passive: true});
+		})();
+	</script>
 </body>
 </html>
