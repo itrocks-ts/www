@@ -843,8 +843,8 @@
 
 				const iconsLeft = mobileMedia.matches ? (rect.right - 98) : (rect.left + 152);
 				const offset = clientX - iconsLeft;
-				if (brick.classList.contains("pack") && (offset >= 39) && (offset <= 59)) {
-					return {brick, left: iconsLeft + 49, top: rect.top, type: "pack"};
+				if (brick.classList.contains("pack") && (offset >= 26) && (offset <= 46)) {
+					return {brick, left: iconsLeft + 36, top: rect.top, type: "pack"};
 				}
 				const index = Math.floor(offset / 26);
 				if ((index < 0) || (index >= iconTypes.length) || ((offset % 26) > 20)) return;
