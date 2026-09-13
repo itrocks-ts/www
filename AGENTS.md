@@ -6,7 +6,9 @@
 When updating the catalogue:
 
 - Compare `index.html` with every public repository from the GitHub organization, including all paginated results.
+- Add only published packages to the brick lists. Do not add applications or demonstration repositories there; keep them in their dedicated site sections instead.
 - Keep each repository in the most appropriate existing section and sort repository names alphabetically inside each section.
+- Put a package in `Core bricks` only when it is installed explicitly or transitively with `@itrocks/framework`.
 - Use the repository's current GitHub description for its `brick-desc` text.
 - Keep renamed repositories under their current name and description. In particular, `webstorm` was renamed to `dev`; only `dev` belongs in the catalogue.
 - Do not add deprecated repositories. Current exclusions: `autocompleter`.
