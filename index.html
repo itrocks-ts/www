@@ -195,6 +195,48 @@
 			padding: 2px 10px 10px;
 		}
 
+    .brick-tooltip {
+        background: #303030;
+        border-radius: 4px;
+        box-shadow: 0 2px 6px #0003;
+        color: white;
+        font-size: 12px;
+        font-weight: 500;
+        left: 0;
+        line-height: 20px;
+        opacity: 0;
+        padding: 2px 8px;
+        pointer-events: none;
+        position: fixed;
+        text-transform: uppercase;
+        top: 0;
+        transform: translate(-50%, calc(-100% - 6px)) scale(.94);
+        transform-origin: bottom center;
+        transition: opacity 120ms ease, transform 120ms ease;
+        white-space: nowrap;
+        z-index: 1000;
+    }
+
+    .brick-tooltip::after {
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 4px solid #303030;
+        content: "";
+        left: 50%;
+        position: absolute;
+        top: 100%;
+        transform: translateX(-50%);
+    }
+
+    .brick-tooltip.visible {
+        opacity: 1;
+        transform: translate(-50%, calc(-100% - 6px)) scale(1);
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        .brick-tooltip { transition: none; }
+    }
+
 		.info {
 			font-style: italic;
 			padding: 0 10px;
@@ -630,7 +672,7 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/real-viewport-height">real-viewport-height</a></span>
 					<span class="brick-desc">Maintains a CSS variable --real-vh with the actual visible viewport height</span>
 				</li>
-				<li class="back">
+				<li class="back front">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/skin">skin</a></span>
 					<span class="brick-desc">Enables it.rocks applications to be skinned with custom templates, styles, and images</span>
 				</li>
