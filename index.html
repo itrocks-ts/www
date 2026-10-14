@@ -151,6 +151,7 @@
 		}
 
 		.bricks > li.front { --front-icon: url("brick-front.svg"); }
+		.bricks > li.doc   { --front-icon: url("brick-doc.svg"); }
 		.bricks > li.back  { --back-icon:  url("brick-back.svg"); }
 		.bricks > li.css   { --css-icon:   url("brick-css.svg"); }
 		.bricks > li.html  { --html-icon:  url("brick-html.svg"); }
@@ -247,6 +248,26 @@
 			font-size: 0.9em;
 			padding: 20px;
 			text-align: center;
+		}
+
+		footer .support {
+			align-items: center;
+			display: flex;
+			font-size: 0.85em;
+			gap: 8px;
+			justify-content: center;
+			margin-top: 18px;
+		}
+
+		footer .support a {
+			display: inline-flex;
+		}
+
+		footer .support img {
+			height: auto;
+			margin: 0;
+			transform: translateY(-1px);
+			width: 90px;
 		}
 	</style>
 	<title>it.rocks</title>
@@ -795,6 +816,10 @@
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/dev">dev</a></span>
 					<span class="brick-desc">Facilitates developments on the it.rocks framework's source code within a single project</span>
 				</li>
+				<li class="doc">
+					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/handbook">handbook</a></span>
+					<span class="brick-desc">Provides it.rocks framework usage and development guides for developers and AI agents</span>
+				</li>
 				<li class="back">
 					<span class="brick-name"><a href="https://www.npmjs.com/package/@itrocks/install-binaries">install-binaries</a></span>
 					<span class="brick-desc">Downloads, verifies and installs external binaries declared in your package.json</span>
@@ -838,6 +863,10 @@
 		&copy; <a href="https://www.pillot.fr">Baptiste Pillot</a> 1987-2026
 		- Licensed under <a href="https://opensource.org/license/isc-license-txt">ISC</a>.
 		<i>Grab it, tweak it, ship it, or bin it.</i>
+		<div class="support">
+			<span>Supported by</span>
+			<a href="https://www.logisan.fr"><img src="logisan.svg" alt="Logisan" width="90" height="30"></a>
+		</div>
 	</footer>
 	<script>
 		(() => {
@@ -869,7 +898,7 @@
 				const index = Math.floor(offset / 26);
 				if ((index < 0) || (index >= iconTypes.length) || ((offset % 26) > 20)) return;
 
-				const type = iconTypes[index];
+				const type = ((index === 2) && brick.classList.contains("doc")) ? "doc" : iconTypes[index];
 				if (!brick.classList.contains(type)) return;
 
 				return {brick, left: iconsLeft + (index * 26) + 10, top: rect.top, type};
