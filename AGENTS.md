@@ -18,12 +18,21 @@ When updating the catalogue:
 
 Determine the classes on each `.bricks > li` by inspecting the repository source, not from its name or description alone:
 
-- Add `front` whenever the package contains HTML or SCSS. HTML and SCSS packages are always front-end packages, even when they also contain back-end code.
-- Add `html` when the package contains HTML.
-- Add `css` when the package contains SCSS/CSS.
+- Base badges on the package's runtime code and assets. Exclude files used solely for examples, tests, fixtures, demos, or documentation, even when they are included in the npm package.
+- Add `html` for HTML assets used by the package's features.
+- Add `css` for SCSS or CSS assets used by the package's features.
+- Add `front` whenever the package qualifies for `html` or `css`, including when it also runs on the back end.
 - Add `front` when JavaScript runs in a browser or other front-end runtime.
 - Add `back` when JavaScript runs in Node.js or another back-end runtime.
 - Add both `front` and `back` when JavaScript executes in both environments.
 - Preserve `pack` for packages that bundle several bricks.
 
-Inspect source entry points, package exports and runtime-specific APIs to decide whether JavaScript executes in the front end, back end, or both.
+Inspect source entry points, package exports and runtime-specific APIs to decide whether JavaScript executes in the front end, back end, or both. Build scripts, test runners and example code do not determine runtime badges.
+
+### Catalogue exceptions
+
+Preserve these explicit badge assignments during catalogue updates:
+
+- `form-controls` uses `back css front html`. Its reusable controls generate HTML directly in code.
+- `skin` uses `back front`.
+- `table` uses `front` only, including when the package ships optional stylesheets.
