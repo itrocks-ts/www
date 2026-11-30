@@ -54,23 +54,20 @@
 
 		.links {
 			display: grid;
+			grid-template-columns: minmax(0, max-content);
 			justify-content: center;
 			gap: 40px;
 			margin-bottom: 40px;
 		}
 
-		.links > div {
-			display: contents;
-		}
-
-		.links > div > a {
+		.links > a {
 			display: inline-flex;
 			align-items: center;
 		}
 
 		@media(min-width: 700px) {
 			.links {
-				grid-template-columns: max-content max-content;
+				grid-template-columns: repeat(2, minmax(0, max-content));
 			}
 		}
 
@@ -295,34 +292,32 @@
 				Thank you for your patience and interest.
 			</p>
 		</div>
-		<div class="links">
-			<div class="code">
-				<a href="https://github.com/itrocks-ts/hello-world">
-					<img src="hello-world.svg" alt="GitHub logo">
-					Code with the hello-world app
-				</a>
-				<a href="https://sandbox.crafter.fr">
-					<img src="sandbox.svg" alt="sandbox logo">
-					Play with the sandbox app
-				</a>
-			</div>
-			<div class="browse">
-				<a href="https://www.npmjs.com/search?q=it.rocks">
-					<img src="npm.svg" alt="npmjs logo">
-					Browse packages on npm
-				</a>
-				<a href="https://github.com/itrocks-ts">
-					<img src="github.svg" alt="GitHub logo">
-					Browse source on GitHub
-				</a>
-			</div>
-			<div class="community">
-				<a href="https://25.re/ditr">
-					<img src="discord.svg" alt="Discord logo" style="height:20px;">
-					Join me and the community on Discord
-				</a>
-			</div>
-		</div>
+		<nav class="links" aria-label="Main links">
+			<a href="demo/">
+				<img src="demo.svg" alt="">
+				Explore the it.rocks package demos
+			</a>
+			<a href="https://sandbox.crafter.fr">
+				<img src="sandbox.svg" alt="">
+				Play with the sandbox app
+			</a>
+			<a href="https://github.com/itrocks-ts/hello-world">
+				<img src="hello-world.svg" alt="GitHub logo">
+				Code with the hello-world app
+			</a>
+			<a href="https://25.re/ditr">
+				<img src="discord.svg" alt="Discord logo" style="height:20px;">
+				Join me and the community on Discord
+			</a>
+			<a href="https://github.com/itrocks-ts">
+				<img src="github.svg" alt="GitHub logo">
+				Browse source on GitHub
+			</a>
+			<a href="https://www.npmjs.com/search?q=it.rocks">
+				<img src="npm.svg" alt="npmjs logo">
+				Browse packages on npm
+			</a>
+		</nav>
 
 		<div class="more-bricks">
 			<h2 id="core-bricks">Core bricks</h2>
