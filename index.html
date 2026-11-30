@@ -82,6 +82,17 @@
 			margin-right: 10px;
 		}
 
+		.links > a,
+		footer > .author {
+			border-radius: 6px;
+		}
+
+		.links > a:is(:hover, :focus-visible),
+		footer > .author:is(:hover, :focus-visible) {
+			background-color: #f0f2f5;
+			box-shadow: 0 0 0 3px #f0f2f5;
+		}
+
 		.disclaimer {
 			display: inline-block;
 			font-style: italic;
@@ -907,7 +918,7 @@
 	</main>
 
 	<footer>
-		&copy; <a href="https://www.pillot.fr">Baptiste Pillot</a> 1987-2026
+		&copy; <a class="author" href="https://www.pillot.fr">Baptiste Pillot</a> 1987-2026
 		- Licensed under <a href="https://opensource.org/license/isc-license-txt">ISC</a>.
 		<i>Grab it, tweak it, ship it, or bin it.</i>
 		<div class="support">
