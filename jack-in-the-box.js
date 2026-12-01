@@ -111,6 +111,16 @@
 		ink.restore();
 	}
 
+	function drawFallingKey(angle, time) {
+		if (time >= .4) return;
+		ink.save();
+		ink.translate(1 - 11 * time, 17.4 + 4 * time + 145 * time ** 2);
+		ink.rotate(-7 * time);
+		ink.translate(-1, -17.4);
+		drawKey(angle);
+		ink.restore();
+	}
+
 	function drawLid(angle) {
 		const offsetX = -13 * Math.cos(angle);
 		const offsetY = 6.5 * Math.cos(angle) - 14.5 * Math.sin(angle);
@@ -447,7 +457,7 @@
 		}
 		const time = (now - popAt) / 1000;
 		drawOpenBox(time);
-		drawKey(keyStart + turnPerTick * totalTicks);
+		drawFallingKey(keyStart + turnPerTick * totalTicks, time);
 		if (time < settleTime || inView) frame = requestAnimationFrame(animate);
 	}
 
