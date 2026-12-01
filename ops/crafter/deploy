@@ -3,19 +3,20 @@ set -euo pipefail
 
 site=/home/it.rocks
 www="$site/www"
+
+if (( EUID == 0 )); then
+	exec /usr/sbin/runuser -u it.rocks -- "$site/bin/deploy"
+fi
+
 cd "$site"
-
-exec 9>/run/itrocks-deploy.lock
+exec 9>>"$site/it.rocks-deploy.lock"
 flock -n 9 || { echo 'Un déploiement est déjà en cours.' >&2; exit 1; }
-
-/usr/sbin/runuser -u it.rocks -- /bin/bash -s -- "$site" "$www" <<'BUILD'
-set -euo pipefail
-site=$1
-www=$2
 
 export PATH="$site/bin/node24/bin:/usr/local/bin:/usr/bin:/bin"
 export GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes'
+export XDG_RUNTIME_DIR="/run/user/$UID"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 
 node --version
 git -C "$www" pull --ff-only --no-recurse-submodules
@@ -27,8 +28,7 @@ git -C "$www" submodule update --init --recursive --checkout
 npm ci --prefix "$www/demo" --include=dev
 git -C "$www" log -1 --oneline
 git -C "$www" submodule status --recursive
-BUILD
 
-systemctl restart itrocks-demos.service
+systemctl --user restart itrocks-demos.service
 curl --noproxy '*' --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 \
 	--max-time 2 http://127.0.0.1:3001/demo/server-runtime >/dev/null
