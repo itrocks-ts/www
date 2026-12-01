@@ -90,6 +90,7 @@
 	let angerSparksAt = -Infinity;
 	let angerSparkBursts = 0;
 	let angerSparksReady = true;
+	let headTransform;
 
 	function dot(x, y, radius, color) {
 		ink.beginPath();
@@ -119,6 +120,14 @@
 		ink.translate(-1, -17.4);
 		drawKey(angle);
 		ink.restore();
+	}
+
+	function canvasPoint(clientX, clientY) {
+		const rect = canvas.getBoundingClientRect();
+		return {
+			x: (clientX - rect.left) * canvas.width / rect.width,
+			y: (clientY - rect.top) * canvas.height / rect.height
+		};
 	}
 
 	function drawLid(angle) {
@@ -261,12 +270,8 @@
 		const expression = settled ? idleExpression(flight, tracking || facingReader) : undefined;
 		let target;
 		if (pointer && (tracking || (pointerInWindow && expression?.follow))) {
-			const rect = canvas.getBoundingClientRect();
 			// Use the head's drawing coordinates so the gaze stays aligned while it sways.
-			target = ink.getTransform().inverse().transformPoint({
-				x: (pointer.x - rect.left) * canvas.width / rect.width,
-				y: (pointer.y - rect.top) * canvas.height / rect.height
-			});
+			target = ink.getTransform().inverse().transformPoint(canvasPoint(pointer.x, pointer.y));
 		}
 		const frownAmount = angry ? 1.12 : annoyed ? .55 : 0;
 		furrow += (frownAmount - furrow) * blend;
@@ -304,13 +309,14 @@
 		}
 	}
 
-	function drawMouse(x, y, tilt, flight) {
+	function drawMouse(x, y, tilt, flight, closing) {
 		ink.save();
 		ink.translate(x, y);
 		ink.rotate(tilt);
 		// Align the underside of the head with the free end of the spring.
 		ink.scale(.055, .055);
 		ink.translate(-650, -623);
+		if (!closing) headTransform = ink.getTransform();
 		// Fade the outer edge of the white line, then cover the part inside the silhouette.
 		ink.strokeStyle = 'rgba(255, 255, 255, .26)';
 		ink.lineWidth = 36;
@@ -326,8 +332,10 @@
 		ink.fill(head);
 		drawEyes(flight);
 		dot(822, 632, 12, '#fff');
-		drawSparks(flight - 1.05, 2);
-		drawSparks(performance.now() / 1000 - angerSparksAt, angerSparkBursts);
+		if (!closing) {
+			drawSparks(flight - 1.05, 2);
+			drawSparks(performance.now() / 1000 - angerSparksAt, angerSparkBursts);
+		}
 		ink.restore();
 	}
 
@@ -338,25 +346,33 @@
 			+ (velocity + damping * displacement) / frequency * Math.sin(phase));
 	}
 
-	function drawOpenBox(time) {
-		ink.fillStyle = '#303d49';
-		ink.fill(cavity);
-		ink.strokeStyle = outline;
-		ink.lineWidth = 2;
-		ink.stroke(cavity);
-		drawLid(1.99 - recoil(time, 1.99, 0, 15, 23));
+	function lidAngleAt(time) {
+		return 1.99 - recoil(time, 1.99, 0, 15, 23);
+	}
 
+	function springPose(time) {
 		const flight = Math.max(0, time - launchDelay);
 		const idle = 1 - Math.exp(-flight);
 		const sway = recoil(flight, -1.2, 70, 1.65, 8.7) + idle * .75 * Math.sin(flight * 2);
 		const extension = 26 + recoil(flight, -45, 190, 2.2, 13) + idle * .3 * Math.sin(flight * 3);
 		const tilt = recoil(flight, -.10, 2.5, 1.9, 10.1) + sway * .024 + idle * .022 * Math.sin(flight * 2.4);
+		return {flight, sway, extension, tilt};
+	}
+
+	function drawOpenBox(angle, {flight, sway, extension, tilt}, closing = false) {
+		ink.fillStyle = '#303d49';
+		ink.fill(cavity);
+		ink.strokeStyle = outline;
+		ink.lineWidth = 2;
+		ink.stroke(cavity);
+		drawLid(angle);
+
 		const rootX = 17.5;
 		const rootY = 19.5;
 		ink.save();
 		ink.clip(aboveBox);
 		if (extension > 0) drawSpring(rootX, rootY, sway, extension);
-		if (flight > 0) drawMouse(rootX + sway, rootY - extension, tilt, flight);
+		if (flight > 0 && extension > -30) drawMouse(rootX + sway, rootY - extension, tilt, flight, closing);
 		ink.restore();
 		ink.fillStyle = outline;
 		ink.fill(boxFront);
@@ -374,13 +390,95 @@
 	const speedRamp = .65;
 	const turnPerTick = Math.PI / 16;
 	const keyStart = -Math.PI / 7;
+	const unwindAngle = turnPerTick * totalTicks;
+	const quietPeriod = 5 * 60_000;
+	const retreatDuration = .58;
+	const closingDuration = .24;
+	const keyInsertDuration = .32;
+	const rewindDuration = 2.5;
+	const closedAt = retreatDuration + closingDuration;
+	const rewindAt = closedAt + keyInsertDuration;
 	const start = performance.now();
 	let winding = {start, ticks: 0, speed: normalSpeed, target: normalSpeed, ramp: speedRamp};
 	let popAt = start + windDuration * 1000;
 	let frame;
 	let timer;
+	let quietTimer;
+	let quietUntil;
+	let reset;
 	let opened = false;
 	let inView = true;
+
+	function scheduleFrame() {
+		if (frame === undefined) frame = requestAnimationFrame(animate);
+	}
+
+	function beginReset(now) {
+		if (!opened || reset) return;
+		clearTimeout(quietTimer);
+		const openTime = (now - popAt) / 1000;
+		reset = {start: now, openTime, pose: springPose(openTime), lid: lidAngleAt(openTime)};
+		headTransform = undefined;
+		scheduleFrame();
+	}
+
+	function waitForQuietPeriod() {
+		const now = performance.now();
+		const remaining = quietUntil - now;
+		if (remaining > 0) quietTimer = setTimeout(waitForQuietPeriod, remaining);
+		else beginReset(now);
+	}
+
+	function smoothStep(value) {
+		const fraction = Math.max(0, Math.min(1, value));
+		return fraction ** 2 * (3 - 2 * fraction);
+	}
+
+	function drawReset(time) {
+		if (time < closedAt) {
+			const retreat = smoothStep(time / retreatDuration);
+			const closing = smoothStep((time - retreatDuration) / closingDuration);
+			const {flight, sway, extension, tilt} = reset.pose;
+			drawOpenBox(reset.lid * (1 - closing), {
+				flight,
+				sway: sway * (1 - retreat),
+				extension: extension * (1 - retreat) - 31 * retreat,
+				tilt: tilt * (1 - retreat) - .16 * Math.sin(Math.PI * retreat)
+			}, true);
+			drawFallingKey(keyStart + unwindAngle, reset.openTime + time);
+			return;
+		}
+		if (image.style.visibility === 'hidden') image.style.removeProperty('visibility');
+		const slide = smoothStep((time - closedAt) / keyInsertDuration);
+		const rewind = Math.max(0, (time - rewindAt) / rewindDuration);
+		ink.save();
+		ink.translate(-20 * (1 - slide), 0);
+		// Rewind exactly as far as the full tic-tac advanced the key.
+		drawKey(keyStart + unwindAngle * (1 - rewind));
+		ink.restore();
+	}
+
+	function startNextWinding(now) {
+		reset = undefined;
+		opened = false;
+		image.style.removeProperty('visibility');
+		winding = {start: now, ticks: 0, speed: normalSpeed, target: normalSpeed, ramp: speedRamp};
+		popAt = now + windDuration * 1000;
+		lastMotion = lastAnnoyedMotion = lastAngryMotion = -Infinity;
+		lastGazeUpdate = 0;
+		idleAction = idleStartsAt = lastIdleAction = undefined;
+		remainingIdleActions.length = 0;
+		nextBlink = settleTime + 1.35;
+		for (const [index, {restX, restY}] of eyes.entries()) {
+			pupils[index].x = restX;
+			pupils[index].y = restY;
+		}
+		furrow = 0;
+		angerSparksAt = -Infinity;
+		angerSparkBursts = 0;
+		angerSparksReady = true;
+		if (pointerInWindow && image.matches(':hover')) setHover(true);
+	}
 
 	function windingAt(now) {
 		const time = Math.max(0, (now - winding.start) / 1000);
@@ -398,7 +496,7 @@
 
 	function setHover(hovered) {
 		const now = performance.now();
-		if (now >= popAt) return;
+		if (reset || now >= popAt) return;
 		const {ticks, speed} = windingAt(now);
 		const remaining = totalTicks - ticks;
 		// Leave enough travel to reach normal speed before the latch releases.
@@ -410,7 +508,7 @@
 		const rampTicks = (speed + target) * ramp / 2;
 		popAt = now + (ramp + (remaining - rampTicks) / target) * 1000;
 		clearTimeout(timer);
-		if (frame === undefined) frame = requestAnimationFrame(animate);
+		scheduleFrame();
 	}
 
 	function animate(now) {
@@ -428,6 +526,16 @@
 		ink.lineJoin = 'round';
 		ink.lineCap = 'round';
 
+		if (reset) {
+			const time = (now - reset.start) / 1000;
+			if (time < rewindAt + rewindDuration) {
+				drawReset(time);
+				scheduleFrame();
+				return;
+			}
+			startNextWinding(now);
+		}
+
 		if (now < popAt) {
 			const {ticks} = windingAt(now);
 			const tick = Math.floor(ticks);
@@ -442,11 +550,11 @@
 			}
 			const changingSpeed = now < winding.start + winding.ramp * 1000;
 			if (winding.target > normalSpeed || changingSpeed) {
-				frame = requestAnimationFrame(animate);
+				scheduleFrame();
 			}
 			else {
 				const untilTick = (tick + 1 - ticks) * 1000 / normalSpeed;
-				timer = setTimeout(() => { frame = requestAnimationFrame(animate); }, untilTick);
+				timer = setTimeout(scheduleFrame, untilTick);
 			}
 			return;
 		}
@@ -454,20 +562,35 @@
 		if (!opened) {
 			opened = true;
 			image.style.visibility = 'hidden';
+			quietUntil = popAt + quietPeriod;
+			quietTimer = setTimeout(waitForQuietPeriod, Math.max(0, quietUntil - now));
 		}
 		const time = (now - popAt) / 1000;
-		drawOpenBox(time);
-		drawFallingKey(keyStart + turnPerTick * totalTicks, time);
-		if (time < settleTime || inView) frame = requestAnimationFrame(animate);
+		drawOpenBox(lidAngleAt(time), springPose(time));
+		drawFallingKey(keyStart + unwindAngle, time);
+		if (time < settleTime || inView) scheduleFrame();
 	}
 
 	const observer = new IntersectionObserver(([entry]) => {
 		inView = entry.isIntersecting;
-		if (inView && opened && frame === undefined) frame = requestAnimationFrame(animate);
+		if (inView && opened) scheduleFrame();
 	});
 	observer.observe(wrapper);
 	const interaction = new AbortController();
 	const {signal} = interaction;
+	document.addEventListener('click', event => {
+		if (!headTransform || event.detail === 0) return;
+		const {x, y} = canvasPoint(event.clientX, event.clientY);
+		if (!ink.isPointInPath(aboveBox, x, y)) return;
+		ink.save();
+		ink.setTransform(headTransform);
+		const hitsHead = ink.isPointInPath(mouseSilhouette, x, y);
+		ink.restore();
+		if (!hitsHead) return;
+		event.preventDefault();
+		event.stopPropagation();
+		beginReset(performance.now());
+	}, {signal, capture: true});
 	image.addEventListener('pointerenter', event => {
 		if (event.pointerType !== 'touch') setHover(true);
 	}, {signal});
@@ -483,9 +606,12 @@
 			const elapsed = Math.max(.008, Math.min(.2, now - pointer.at));
 			const speed = distance / elapsed;
 			if (speed >= trackingSpeed) lastMotion = now;
-			if (speed >= annoyedSpeed) lastAnnoyedMotion = now;
+			if (speed >= annoyedSpeed) {
+				lastAnnoyedMotion = now;
+				if (opened && !reset) quietUntil = now * 1000 + quietPeriod;
+			}
 			if (speed >= angrySpeed) {
-				if (angerSparksReady && opened && now >= popAt / 1000 + launchDelay + settleTime) {
+				if (angerSparksReady && opened && !reset && now >= popAt / 1000 + launchDelay + settleTime) {
 					angerSparksAt = now;
 					angerSparkBursts = 1 + Math.floor(2 * Math.random());
 					angerSparksReady = false;
@@ -505,10 +631,11 @@
 		if (event.pointerType === 'mouse') stopPointerTracking();
 	}, {signal});
 	addEventListener('blur', stopPointerTracking, {signal});
-	frame = requestAnimationFrame(animate);
+	scheduleFrame();
 	motionPreference.addEventListener('change', () => {
 		cancelAnimationFrame(frame);
 		clearTimeout(timer);
+		clearTimeout(quietTimer);
 		observer.disconnect();
 		interaction.abort();
 		image.style.removeProperty('visibility');
