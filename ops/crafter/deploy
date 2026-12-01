@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+
+site=/home/it.rocks
+www="$site/www"
+cd "$site"
+
+exec 9>/run/itrocks-deploy.lock
+flock -n 9 || { echo 'Un déploiement est déjà en cours.' >&2; exit 1; }
+
+/usr/sbin/runuser -u it.rocks -- /bin/bash -s -- "$site" "$www" <<'BUILD'
+set -euo pipefail
+site=$1
+www=$2
+
+export PATH="$site/bin/node24/bin:/usr/local/bin:/usr/bin:/bin"
+export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes'
+
+node --version
+git -C "$www" pull --ff-only --no-recurse-submodules
+git -C "$www" submodule sync
+git -C "$www" submodule update --init --checkout
+git -C "$www" submodule sync --recursive
+git -C "$www" submodule update --init --recursive --checkout
+
+npm ci --prefix "$www/demo" --include=dev
+git -C "$www" log -1 --oneline
+git -C "$www" submodule status --recursive
+BUILD
+
+systemctl restart itrocks-demos.service
+curl --noproxy '*' --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 \
+	--max-time 2 http://127.0.0.1:3001/demo/server-runtime >/dev/null

@@ -1,0 +1,19 @@
+[Unit]
+Description=it.rocks package demo servers
+After=network.target
+
+[Service]
+Type=exec
+User=it.rocks
+Group=it.rocks
+WorkingDirectory=/home/it.rocks/www/demo
+Environment=PATH=/home/it.rocks/bin/node24/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HOST=127.0.0.1
+Environment=SYNC_DEMO_STATE_DIR=/run/itrocks-demos/sync
+RuntimeDirectory=itrocks-demos
+ExecStart=/home/it.rocks/bin/node24/bin/npm start
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
